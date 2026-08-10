@@ -1,5 +1,6 @@
 # all the functions are here so that python reads the function and knows them then just have to run when called
-books_dict={"atomic habits": {"author": "james clear", "available": "yes"}}
+import json
+books_dict={}
 def add_book():
     print("\nAdding books to library")
     while True:
@@ -12,15 +13,22 @@ def add_book():
         if not book or not author or not available:
             print("please enter all the details")
         else:
-            books_dict[book] = {"author": author, "available": available}  # here the input values are added to the books_dict as a nested dictionary
-            break
+            books_dict[book] = {"author": author, "available": available}
+            with open ("book.json","w") as f:     
+                json.dump(books_dict,f,indent=4)
+                break
 
 def view_books():
     print("\nViewing books in library")
-    print(books_dict)           
-        
+    with open ("book.json","r") as f:
+        book_dict=json.load(f)  # here the json file is loaded into the books_dict so that it can be used in the program           
+        print(book_dict)
+    if book_dict  == {}:
+        print("no books in library")
 
 def search_book():
+    with open ("book.json","r") as f:
+        books_dict=json.load(f)  # here the json file is loaded into the books_dict so that it can be used in the program
     print("\nSearching for a book")
     if books_dict=={}:
         print("no books in library")
@@ -36,6 +44,8 @@ def search_book():
         
         
 def remove_book():
+    with open ("book.json","r") as f:
+        books_dict=json.load(f)  # here the json file is loaded into the books_dict so that it can be used in the program
     print("\nRemoving a book from library")
     remove=input("enter the name of the book to remove:-")
     if remove in books_dict:             # the [in] checks only the keys of the dictionary and its easy to track 
@@ -45,7 +55,7 @@ def remove_book():
         print("Book not found")
 
 issue_list={}
-def issue_book():
+def issue_book():  # here the json file is loaded into the issue_list so that it can be used in the program
     book=input("enter the name of the book to issue:-")
     if book in books_dict:
         if books_dict[book]["available"] == "yes":
@@ -54,11 +64,15 @@ def issue_book():
             print("date should be in the format dd/mm/yyyy")
             date=input("date of issue")
             issue_list[book] = {"person": name, "date": date}
+            with open("issue.json","w") as f:
+                    json.dump(issue_list,f,indent=4)
             print(f"{book} has been issued by {name} on {date}")
     else:
         print("Book not available")
 
 def return_book():
+    with open("issue.json","r") as f:
+        issue_list=json.load(f)  # here the json file is loaded into the issue_list so that it can be used in the program
     book=input("issued book name:")
 
     if book in issue_list:
@@ -79,6 +93,7 @@ def main_menu():
         print("4. remove book")
         print("5. issue book")
         print("6. return book")
+        print("enter 0 to save and exit")
         try:                            # used try and except to handle the error if user enters a string instead of number and not to crash
             value=int(input("enter your choice:"))
         except ValueError:
@@ -96,10 +111,15 @@ def main_menu():
             issue_book()
         elif value == 6:
             return_book()
-        else:
+        elif value==0:
+            with open ("book.json","w") as f:     
+                json.dump(books_dict,f,indent=4)
+            with open("issue.json","w") as f:     
+                json.dump(issue_list,f,indent=4)
             print("program exits....")
             break
-        
+        else:
+            print("Invalid choice. Please try again.")
 
 print("\nWelcome to my library")
 main_menu()
